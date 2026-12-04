@@ -1,0 +1,120 @@
+.sandbox-main {
+  width: 100%;
+}
+.sandbox-loading {
+  max-width: 760px;
+  margin: 10vh auto;
+}
+.sandbox-main .card {
+  margin-bottom: 24px;
+}
+.sandbox-guide {
+  margin-top: 32px;
+  font-size: 13px;
+}
+.sandbox-guide summary {
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  margin-bottom: 18px;
+  padding: 8px 5px;
+  border-radius: 6px;
+  color: #e4f0db;
+}
+.sandbox-guide summary:hover {
+  background: #1c392b;
+  color: #e4f0db;
+}
+.sandbox-guide summary:active {
+  background: #284336;
+  color: #e4f0db;
+}
+.sandbox-guide summary:focus-visible {
+  outline: 3px solid #d6eab7;
+  outline-offset: 3px;
+}
+.sandbox-guide h3 {
+  margin-top: 24px;
+}
+.sandbox-guide ol {
+  padding-left: 20px;
+}
+.sandbox-guide li {
+  margin-bottom: 10px;
+}
+.sandbox-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.sandbox-recovery {
+  padding: 18px;
+  border: 1px solid #b8a86a;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  background: #fffbed;
+}
+.sandbox-main dl {
+  display: grid;
+  grid-template-columns: minmax(100px, 160px) minmax(0, 1fr);
+  gap: 10px 18px;
+}
+.sandbox-main dt {
+  font-weight: 650;
+}
+.sandbox-main dd {
+  margin: 0;
+}
+.sandbox-address {
+  overflow-wrap: anywhere;
+}
+.sandbox-wallets {
+  padding: 0;
+  list-style: none;
+}
+.sandbox-wallets li {
+  padding: 18px 0;
+  border-bottom: 1px solid #c8d9b9;
+}
+.sandbox-boundary {
+  background: #eef4e5;
+}
+@media (max-width: 700px) {
+  .sandbox-main dl {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .sandbox-main dd {
+    margin-bottom: 12px;
+  }
+  .sandbox-actions > button {
+    flex: 1 1 200px;
+  }
+}
+.sandbox-main label {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0;
+  font-weight: 650;
+}
+.sandbox-main select,
+.sandbox-main input {
+  width: 100%;
+  min-width: 0;
+}
+.sandbox-funding {
+  border: 1px solid #97b589;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 22px 0;
+}
+.sandbox-main .flow-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px 22px;
+  background: #eef4e5;
+  border-radius: 8px;
+  list-style-position: inside;
+}
