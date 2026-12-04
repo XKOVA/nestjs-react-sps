@@ -1,0 +1,36 @@
+# Changelog
+
+## 0.1.0-preview.1 (Unreleased)
+
+### Sign-On and Documentation
+
+- Add a Bring Your Own Sign-On overview to the README and a guide for other OIDC providers.
+- Remove the unused provider sign-out return URL from the Auth0 and Cognito guides; the starter does not call the provider's sign-out endpoint.
+- Rewrite the public docs in plain language and add contents lists.
+
+### Configuration and Dependencies
+
+- Add `XKOVA_ALLOWED_API_ORIGINS` for other XKOVA installations. The built-in allowlist contains only `https://sandbox-api.xkova.com`.
+- Pin server SDK alpha.19 and browser SDK alpha.18. Earlier pins were server alpha.7 and alpha.8.
+- Override `ws` to `8.23.0` (GHSA-37g9-w4hg-h9qr, used through `viem`); `npm audit` reports 0 vulnerabilities.
+- Remove license records for packages that are no longer installed.
+
+### Sandbox Member Interface
+
+- Check the payment review against the selected chain's wallet readiness, report `wallet_monitoring_not_ready` without retrying, use the SDK session-end check, store the SDK refresh ceiling and show payment failure detail.
+- Add wallet setup, eligible sandbox assets, limited funding with recovery, immutable reviews, exact amounts, fee confirmation, idempotent payment creation, fresh provider authorization for the same subject and the hosted signing redirect.
+- Add receipts, activity, recovery, read-only status polling, optional signed payment events with API reconciliation and failed-event set-aside.
+- Add the sandbox interface, tour chapters, notifications and receipt dialogs. The browser SDK supplies only the review reference helper.
+
+### Preview
+
+- Add a NestJS and React synthetic wallet, funding, immutable review, simulated authorization, activity and sign-out.
+- Add strict schemas, integer amounts, idempotency, cookie, CSRF and Origin protection and local HTTPS.
+- Add encrypted PostgreSQL SDK stores and a durable verified event inbox, with concurrency and recovery tests.
+- Add a guided preview, role cards and role switching, amount feedback, status explanations and keyboard-friendly dialogs.
+- Add a TourKit React 0.2.0 guided tour with pause, resume and end, and full guided browser journeys.
+- Add viewport notifications, including inside dialogs, and safe detail dialogs.
+- Place the continuation card after the workspace, keep progress above it and add a sidebar guide that collapses on phones.
+- Use Title Case for headings and actions, complete button palettes, clearer field borders and status colors, with contrast tests.
+- Add signed OIDC test doubles, HTTP and Chromium/axe journeys, public CI and copied-folder checks.
+- Production is not supported.
