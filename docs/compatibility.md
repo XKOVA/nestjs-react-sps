@@ -15,16 +15,16 @@ Starter version: 0.1.0-preview.1
 | --------------------- | ----------------------------------------------------------------------- |
 | Node / npm            | 22.23.4 / 10.9.9                                                        |
 | TypeScript            | 5.9.3, strict                                                           |
-| NestJS / Swagger      | 12.3.3 / 12.1.0                                                         |
+| NestJS / Swagger      | 12.6.3 / 12.1.3                                                         |
 | React / React DOM     | 19.3.1                                                                  |
-| Vite / React plugin   | 8.3.5 / 6.2.1                                                           |
+| Vite / React plugin   | 8.4.1 / 6.3.1                                                           |
 | XKOVA server SDK      | `@xkova/sdk` 0.1.0-alpha.19, public npm, Apache-2.0, server only        |
 | XKOVA browser SDK     | `@xkova/browser` 0.1.0-alpha.18, used for `createMemberActionReference` |
-| openid-client         | 6.8.9                                                                   |
+| openid-client         | 6.9.1                                                                   |
 | Zod / pg              | 4.6.7 / 8.23.1                                                          |
-| Vitest                | 5.1.0                                                                   |
-| Playwright / Chromium | 1.64.1 / 156.0.8078.4, bundled headless                                 |
-| axe Playwright        | 4.14.0                                                                  |
+| Vitest                | 5.1.2                                                                   |
+| Playwright / Chromium | 1.65.2 / 159.0.8154.6, bundled headless                                 |
+| axe Playwright        | 4.14.1                                                                  |
 | PostgreSQL            | 17.11, image pinned by digest in Compose and the test runner            |
 | Platforms             | macOS arm64 locally; Linux in CI                                        |
 

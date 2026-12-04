@@ -14,6 +14,8 @@
 - Add `XKOVA_ALLOWED_API_ORIGINS` for other XKOVA installations. The built-in allowlist contains only `https://sandbox-api.xkova.com`.
 - Pin server SDK alpha.19 and browser SDK alpha.18. Earlier pins were server alpha.7 and alpha.8.
 - Override `ws` to `8.23.0` (GHSA-37g9-w4hg-h9qr, used through `viem`); `npm audit` reports 0 vulnerabilities.
+- Update dependencies to the latest release in their current major version, including NestJS 12.6.3, Vite 8.4.1, Playwright 1.65.2, openid-client 6.9.1 and jose 6.2.19. TypeScript stays on 5.9.3 and Node.js types on 22.x.
+- Update the CI actions to `actions/checkout` 7.0.1 and `actions/setup-node` 7.1.0, pinned by commit.
 - Remove license records for packages that are no longer installed.
 
 ### Sandbox Member Interface
