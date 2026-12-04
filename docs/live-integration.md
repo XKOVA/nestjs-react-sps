@@ -30,7 +30,7 @@ The server checks its provider and XKOVA registrations before it listens. If any
 
 ## Provider File
 
-`OIDC_CONFIG_FILE` points to a JSON array with one or two provider records. Every value below is a placeholder.
+`OIDC_CONFIG_FILE` points to a JSON array with one to three provider records, one per provider ID. Every value below is a placeholder.
 
 ```json
 [
@@ -50,19 +50,19 @@ The server checks its provider and XKOVA registrations before it listens. If any
 ]
 ```
 
-| Field                      | Meaning                                                            |
-| -------------------------- | ------------------------------------------------------------------ |
-| `id`                       | `auth0` or `cognito`; sets the callback paths and button label     |
-| `actionCallbackMode`       | Optional, `dedicated` (default) or `shared-login`                  |
-| `actionConnection`         | Optional, Auth0 only: connection name used for fresh authorization |
-| `issuer`                   | Exact issuer from the provider's discovery document                |
-| `providerNamespace`        | Returned by XKOVA for this application                             |
-| `clientId`, `clientSecret` | Confidential provider client; the client ID is the token audience  |
-| `jwksUri`                  | Exact `jwks_uri` from discovery                                    |
-| `applicationId`            | XKOVA member authentication application ID                         |
-| `publishableKey`           | XKOVA application selector; not a secret, but not authority either |
-| `apiKey`                   | Sandbox API key, starts with `xkv_test_`; secret                   |
-| `applicationConfigVersion` | XKOVA application configuration version after your last change     |
+| Field                      | Meaning                                                                                          |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| `id`                       | `auth0`, `cognito` or `oidc` (any other OIDC provider); sets the callback paths and button label |
+| `actionCallbackMode`       | Optional, `dedicated` (default) or `shared-login`                                                |
+| `actionConnection`         | Optional, Auth0 only: connection name used for fresh authorization                               |
+| `issuer`                   | Exact issuer from the provider's discovery document                                              |
+| `providerNamespace`        | Returned by XKOVA for this application                                                           |
+| `clientId`, `clientSecret` | Confidential provider client; the client ID is the token audience                                |
+| `jwksUri`                  | Exact `jwks_uri` from discovery                                                                  |
+| `applicationId`            | XKOVA member authentication application ID                                                       |
+| `publishableKey`           | XKOVA application selector; not a secret, but not authority either                               |
+| `apiKey`                   | Sandbox API key, starts with `xkv_test_`; secret                                                 |
+| `applicationConfigVersion` | XKOVA application configuration version after your last change                                   |
 
 All records must belong to the workspace in `XKOVA_WORKSPACE_ID`. For Cognito, the issuer is the user pool issuer, not the managed login domain. Changing an allowlist can advance the configuration version. Review the change and update the version in the file yourself; the server does not accept a changed registration on its own.
 

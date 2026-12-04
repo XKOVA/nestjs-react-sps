@@ -4,7 +4,9 @@ import {
   liveProfileSchema,
   liveSessionSchema,
   liveWalletsSchema,
+  memberProviderIdSchema,
   type LiveSession,
+  type MemberProviderId,
   type Runtime,
 } from '@starter/contracts';
 import { request } from '../api/client.js';
@@ -32,15 +34,20 @@ const launch = z
   })
   .strict();
 const completion = z.object({ complete: z.boolean() }).strict();
-const providerName = (provider: 'auth0' | 'cognito') =>
-  provider === 'auth0' ? 'Auth0' : 'Amazon Cognito';
+/** Button and status label for a provider slot. Rename `oidc` to your provider's name if you use that slot. */
+const providerName = (provider: MemberProviderId) =>
+  provider === 'auth0'
+    ? 'Auth0'
+    : provider === 'cognito'
+      ? 'Amazon Cognito'
+      : 'Single Sign-On';
 
 /** Real confidential member-session interface. This component never imports preview actors or grants financial authority from login. */
 export function SandboxApp({ runtime }: { runtime: SandboxRuntime }) {
   const [view, setView] = useState<View>(blank);
   const [busy, setBusy] = useState(true);
   const [details, setDetails] = useState(false);
-  const [recovery, setRecovery] = useState<'auth0' | 'cognito' | null>(null);
+  const [recovery, setRecovery] = useState<MemberProviderId | null>(null);
   const [guideOpen, setGuideOpen] = useState(
     () => !window.matchMedia('(max-width: 700px)').matches,
   );
@@ -112,12 +119,11 @@ export function SandboxApp({ runtime }: { runtime: SandboxRuntime }) {
     alive.current = true;
     const controller = new AbortController();
     const marker = new URLSearchParams(window.location.search);
-    const provider = marker.get('provider');
+    const provider = memberProviderIdSchema.safeParse(
+      marker.get('provider'),
+    ).data;
     if (marker.has('auth')) {
-      if (
-        marker.get('auth') === 'recoverable' &&
-        (provider === 'auth0' || provider === 'cognito')
-      ) {
+      if (marker.get('auth') === 'recoverable' && provider) {
         setRecovery(provider);
         notify({
           kind: 'error',
@@ -172,7 +178,7 @@ export function SandboxApp({ runtime }: { runtime: SandboxRuntime }) {
       if (alive.current) setBusy(false);
     }
   }
-  async function signIn(provider: 'auth0' | 'cognito') {
+  async function signIn(provider: MemberProviderId) {
     await execute(async () => {
       notify({
         kind: 'pending',

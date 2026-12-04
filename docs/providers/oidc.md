@@ -2,7 +2,7 @@
 
 This page lists what the starter's server requires from an OpenID Connect provider. Use it to judge whether a provider such as Okta or Microsoft Entra ID can sign members in to the sandbox entry.
 
-Status: Tested with Auth0 and Amazon Cognito. Okta, Microsoft Entra ID and every other provider are not tested.
+Status: Tested with Auth0 and Amazon Cognito. The `oidc` provider ID is covered by automated tests with a simulated provider only. Okta, Microsoft Entra ID and every other real provider are not tested.
 
 ## Contents
 
@@ -17,16 +17,15 @@ Status: Tested with Auth0 and Amazon Cognito. Okta, Microsoft Entra ID and every
 
 ## Provider ID
 
-Each record in the server-only provider file has an `id`. The code accepts only `auth0` and `cognito`. The ID sets the callback paths, the cookie names and the sign-in button label. The sign-in and token checks below are the same for both IDs. The only provider-specific option is `actionConnection`, which applies to Auth0.
+Each record in the server-only provider file has an `id`:
 
-To add another provider under its own ID, extend the ID lists in these files and add matching tests:
+- `auth0` for Auth0.
+- `cognito` for Amazon Cognito.
+- `oidc` for any other OpenID Connect provider, such as Okta or Microsoft Entra ID.
 
-- `apps/api/src/sandbox/config.ts` (provider file schema)
-- `apps/api/src/sandbox/member-auth.ts` (provider type)
-- `packages/contracts/src/index.ts` (runtime and session schemas)
-- `apps/web/src/app/SandboxApp.tsx` (button label and provider type)
+The file holds one to three records, one per ID. The ID sets the callback paths and cookie names. The sign-in and token checks below are the same for every ID. The only provider-specific option is `actionConnection`, which applies to Auth0.
 
-This is a code change. It is not tested.
+The sign-in button for the `oidc` record reads "Sign In With Single Sign-On". To show your provider's name instead, change `providerName` in `apps/web/src/app/SandboxApp.tsx`.
 
 ## Client Settings
 
@@ -45,7 +44,7 @@ The server loads `ISSUER/.well-known/openid-configuration` at startup. It stops 
 
 ## Callback URLs
 
-The starter's origin is `APP_ORIGIN`, for example `https://localhost:5443`. `PROVIDER_ID` is the record's `id`.
+The starter's origin is `APP_ORIGIN`, for example `https://localhost:5443`. `PROVIDER_ID` is the record's `id`. For the `oidc` record, the sign-in callback is `APP_ORIGIN/api/auth/oidc/callback`.
 
 | Mode                                          | Sign-in callback                           | Fresh authorization callback                  |
 | --------------------------------------------- | ------------------------------------------ | --------------------------------------------- |
@@ -117,7 +116,7 @@ The provider record also holds the XKOVA application ID and a sandbox API key th
 
 ## Not Tested
 
-Okta, Microsoft Entra ID and other providers have not been run with this starter. Before you rely on one, check:
+Okta, Microsoft Entra ID and other real providers have not been run with this starter. The automated tests sign a member in through the `oidc` record with a simulated provider; they do not show that a real provider meets these requirements. Before you rely on one, check:
 
 - It issues `auth_time` and honors `max_age` and `prompt=login`.
 - It accepts `client_secret_post` and `S256` PKCE.

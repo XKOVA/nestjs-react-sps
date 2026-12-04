@@ -48,7 +48,7 @@ flowchart LR
 | Sign-in callback | `https://localhost:5443/api/auth/PROVIDER/callback`                   |
 | Action callback  | `https://localhost:5443/api/actions/PROVIDER/callback`, unless shared |
 
-`PROVIDER` is `auth0` or `cognito`. With `"actionCallbackMode": "shared-login"`, fresh authorization reuses the sign-in callback and you register only that one.
+`PROVIDER` is `auth0`, `cognito` or `oidc`. Use `oidc` for any other OIDC provider; it is tested only with a simulated provider. With `"actionCallbackMode": "shared-login"`, fresh authorization reuses the sign-in callback and you register only that one.
 
 ### What You Configure in XKOVA
 

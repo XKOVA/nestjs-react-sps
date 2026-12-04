@@ -1,3 +1,4 @@
+import type { MemberProviderId } from '@starter/contracts';
 import {
   createHash,
   generateKeyPairSync,
@@ -9,7 +10,10 @@ import { expect } from 'vitest';
 import type { SandboxSettings } from '../../apps/api/src/sandbox/config.js';
 
 /** Versioned synthetic IdP/customer-API double. No network fallback or real provider identity is permitted. */
-export function oidcUpstream(databaseUrl: string) {
+export function oidcUpstream(
+  databaseUrl: string,
+  providerIds: MemberProviderId[] = ['auth0', 'cognito'],
+) {
   const workspaceId = randomUUID(),
     tenantId = randomUUID();
   const settings: SandboxSettings = {
@@ -20,8 +24,8 @@ export function oidcUpstream(databaseUrl: string) {
     csrfSecret: randomBytes(32),
     apiUrl: 'https://sandbox-api.xkova.com',
     workspaceId,
-    providers: ['auth0', 'cognito'].map((id, index) => ({
-      id: id as 'auth0' | 'cognito',
+    providers: providerIds.map((id, index) => ({
+      id,
       issuer: `https://${id}.example.test/`,
       providerNamespace: `oidc:https://${id}.example.test/`,
       clientId: `fixture-${id}`,
@@ -49,7 +53,7 @@ export function oidcUpstream(databaseUrl: string) {
   const subjectHolders = new Map<string, string>();
   function holderFor(provider: string, subject: string) {
     if (subject === 'same-subject')
-      return holders.get(provider as 'auth0' | 'cognito')!;
+      return holders.get(provider as MemberProviderId)!;
     const key = `${provider}:${subject}`;
     if (!subjectHolders.has(key)) subjectHolders.set(key, randomUUID());
     return subjectHolders.get(key)!;
@@ -104,7 +108,7 @@ export function oidcUpstream(databaseUrl: string) {
     insufficientFunds: false,
     padCanonicalPaymentAmount: false,
     uncertifiedAsset: false,
-    loginRedirectOnly: null as 'auth0' | 'cognito' | null,
+    loginRedirectOnly: null as MemberProviderId | null,
     /** Delays the XKOVA session status endpoint to model a slow upstream validation. */
     sessionDelayMs: 0,
     /** Makes the member balance read fail with this platform error. */
@@ -445,7 +449,7 @@ export function oidcUpstream(databaseUrl: string) {
         merchant_role_state: 'none',
       });
     const wallet = {
-      id: walletIds.get(session.provider as 'auth0' | 'cognito'),
+      id: walletIds.get(session.provider as MemberProviderId),
       account_holder_id: controls.wrongWalletOwner
         ? randomUUID()
         : session.holder,

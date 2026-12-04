@@ -5,6 +5,7 @@
 ### Sign-On and Documentation
 
 - Add a Bring Your Own Sign-On overview to the README and a guide for other OIDC providers.
+- Add an `oidc` provider ID for any other OpenID Connect provider, alongside `auth0` and `cognito`. The provider file now holds one to three records. The `oidc` ID is tested only with a simulated provider.
 - Remove the unused provider sign-out return URL from the Auth0 and Cognito guides; the starter does not call the provider's sign-out endpoint.
 - Rewrite the public docs in plain language and add contents lists.
 

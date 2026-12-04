@@ -1,13 +1,15 @@
 import { readFile } from 'node:fs/promises';
 import { isIP } from 'node:net';
 import { z } from 'zod';
+import { memberProviderIdSchema } from '@starter/contracts';
 
 const httpsUrl = z
   .url()
   .refine((value) => new URL(value).protocol === 'https:');
 const providerSchema = z
   .object({
-    id: z.enum(['auth0', 'cognito']),
+    /** `auth0`, `cognito`, or `oidc` for any other OpenID Connect provider. */
+    id: memberProviderIdSchema,
     /** Server-owned routing choice; omitted keeps the separate action callback. */
     actionCallbackMode: z.enum(['dedicated', 'shared-login']).optional(),
     /** Optional exact Auth0 database connection used only for fresh actions. */
@@ -34,7 +36,7 @@ const providerSchema = z
 const providersSchema = z
   .array(providerSchema)
   .min(1)
-  .max(2)
+  .max(3)
   .refine(
     (providers) =>
       new Set(providers.map((provider) => provider.id)).size ===

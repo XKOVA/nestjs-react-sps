@@ -92,6 +92,13 @@ export const errorSchema = z.object({
   requestId: z.string(),
 });
 
+/**
+ * Member identity provider slots. `auth0` and `cognito` are the tested providers; `oidc` is one slot for any
+ * other OpenID Connect provider that meets the same checks (see docs/providers/oidc.md). Not tested.
+ */
+export const memberProviderIdSchema = z.enum(['auth0', 'cognito', 'oidc']);
+export type MemberProviderId = z.infer<typeof memberProviderIdSchema>;
+
 /** Runtime mode is authoritative; unknown/error responses must never choose preview. */
 export const runtimeSchema = z.discriminatedUnion('mode', [
   z.object({ mode: z.literal('preview'), starter: z.literal('sps') }).strict(),
@@ -99,10 +106,7 @@ export const runtimeSchema = z.discriminatedUnion('mode', [
     .object({
       mode: z.literal('sandbox'),
       starter: z.literal('sps'),
-      providers: z
-        .array(z.enum(['auth0', 'cognito']))
-        .min(1)
-        .max(2),
+      providers: z.array(memberProviderIdSchema).min(1).max(3),
       identity: z.literal('member'),
       /** Exact HTTPS origin the server validated at startup; the browser trusts the server's allowlist. */
       apiOrigin: z.url().refine((value) => {
@@ -122,7 +126,7 @@ export const liveSessionSchema = z.discriminatedUnion('signedIn', [
   z
     .object({
       signedIn: z.literal(true),
-      provider: z.enum(['auth0', 'cognito']),
+      provider: memberProviderIdSchema,
       accountHolderId: z.string().min(1).max(128),
       expiresAt: z.iso.datetime(),
       csrf: z.string().min(20),

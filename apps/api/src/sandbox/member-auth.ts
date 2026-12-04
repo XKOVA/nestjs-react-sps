@@ -28,9 +28,10 @@ import { HelperStore } from '../persistence/helper-store.js';
 import { RecordCipher } from '../persistence/cipher.js';
 import { createHelperStores } from '../persistence/helper-store.js';
 import type { SandboxProvider, SandboxSettings } from './config.js';
+import type { MemberProviderId } from '@starter/contracts';
 import { MemberSessionEndedError } from './errors.js';
 
-type ApplicationData = { provider: 'auth0' | 'cognito'; subjectHash?: string };
+type ApplicationData = { provider: MemberProviderId; subjectHash?: string };
 type CallbackRecord = {
   callbackUrl?: string;
   nonce: string;
@@ -63,7 +64,7 @@ type CallbackRecord = {
 type ActionRecord = {
   expiresAt: number;
   transactionKey: string;
-  provider: 'auth0' | 'cognito';
+  provider: MemberProviderId;
   callbackUrl?: string;
   providerExchangeStarted?: boolean;
   subjectHash: string;

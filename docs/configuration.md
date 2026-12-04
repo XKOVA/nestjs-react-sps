@@ -19,7 +19,7 @@ The app reads only process environment variables. It does not load a `.env` file
 | `PORT`                           | Public                           | Loopback port; must match the `APP_ORIGIN` port                                          |
 | `TLS_KEY_FILE` / `TLS_CERT_FILE` | Private key / public certificate | Sandbox TLS files                                                                        |
 | `DATABASE_URL`                   | Secret                           | Dedicated, migrated PostgreSQL database for the sandbox                                  |
-| `OIDC_CONFIG_FILE`               | Path to a secret file            | One or two provider records; see [sandbox setup](live-integration.md#provider-file)      |
+| `OIDC_CONFIG_FILE`               | Path to a secret file            | One to three provider records; see [sandbox setup](live-integration.md#provider-file)    |
 | `RECORD_ENCRYPTION_KEY`          | Secret                           | 32 random bytes as 64 lowercase hex characters; keep outside the database                |
 | `CSRF_SECRET`                    | Secret                           | A separate 32 random bytes as 64 lowercase hex characters                                |
 | `XKOVA_API_URL`                  | Public                           | `https://sandbox-api.xkova.com` unless another origin is allowed                         |

@@ -51,6 +51,51 @@ describe('sandbox server configuration boundary (not live acceptance)', () => {
       expect(config.providers[0]?.applicationConfigVersion).toBe(3);
       expect(config.encryptionKey.byteLength).toBe(32);
     }));
+  it('accepts a generic oidc slot alongside auth0 and cognito, and still rejects unknown or duplicate IDs', async () => {
+    const three = [
+      provider,
+      { ...provider, id: 'cognito' },
+      { ...provider, id: 'oidc' },
+    ];
+    await withFile(three, async (env) => {
+      const config = await loadSandboxSettings(
+        env,
+        'https://localhost:5443',
+        'sps',
+      );
+      expect(config.providers.map((entry) => entry.id)).toEqual([
+        'auth0',
+        'cognito',
+        'oidc',
+      ]);
+    });
+    for (const bad of [
+      [{ ...provider, id: 'okta' }],
+      [
+        { ...provider, id: 'oidc' },
+        { ...provider, id: 'oidc' },
+      ],
+      [{ ...provider, id: 'oidc', actionConnection: 'fixture-connection' }],
+      [...three, { ...provider, id: 'oidc' }],
+    ])
+      await withFile(bad, (env) =>
+        expect(
+          loadSandboxSettings(env, 'https://localhost:5443', 'sps'),
+        ).rejects.toThrow('Invalid private provider configuration file'),
+      );
+    expect(
+      runtimeSchema.safeParse({
+        mode: 'sandbox',
+        starter: 'sps',
+        providers: ['oidc'],
+        identity: 'member',
+        apiOrigin: 'https://sandbox-api.xkova.com',
+        workspaceId: 'a7d873f8-f290-47ea-b193-955656651dc5',
+        staffIntegration: 'unavailable-public-contract',
+        realSigning: 'not-certified',
+      }).success,
+    ).toBe(true);
+  });
   it('accepts another installation origin only when it is explicitly allowlisted', () =>
     withFile([provider], async (env) => {
       const apiUrl = 'https://api.example.test';
