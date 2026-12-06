@@ -254,6 +254,42 @@ describe('sandbox error mapping and request logging', () => {
     );
     expect(other.status).toBe(502);
   });
+  it('returns a bounded 409 only for the missing committed fee schedule', () => {
+    const error = {
+      code: 'conflict_state',
+      message: 'private upstream detail',
+      status: 409,
+      correlationId: 'corr-fees',
+    };
+    const missing = run(
+      new XKOVAApiError({
+        ...error,
+        details: {
+          reason: 'no_committed_fee_schedule',
+          workspace_id: 'private-workspace',
+        },
+      }),
+    );
+    expect(missing.status).toBe(409);
+    expect(missing.body).toEqual({
+      code: 'HTTP_409',
+      message:
+        'Commit a fee schedule in the sandbox Console before making a payment.',
+      requestId: 'req-1',
+    });
+    expect(missing.headers['Retry-After']).toBeUndefined();
+    expect(JSON.stringify(missing.lines)).not.toContain('private-workspace');
+    expect(run(new XKOVAApiError(error)).status).toBe(502);
+    expect(
+      run(
+        new XKOVAApiError({
+          ...error,
+          details: { reason: 'another_conflict' },
+        }),
+      ).status,
+    ).toBe(502);
+  });
+
   it('maps a locally detected session end to 401 SESSION_ENDED, not 502, and ends the local session', async () => {
     const ended: (string | undefined)[] = [];
     const result = run(new MemberSessionEndedError(), async (cookie) => {

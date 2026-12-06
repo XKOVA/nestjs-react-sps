@@ -2,6 +2,8 @@
 
 This page covers the XKOVA Console resources the sandbox entry needs: a sandbox workspace, an API key, a member authentication application and its origin and callbacks. The preview needs none of them.
 
+For the local application, use Node.js 26.14.0 and its bundled npm 11.21.3.
+
 ## Contents
 
 - [Workspace and API Key](#workspace-and-api-key)
@@ -12,8 +14,21 @@ This page covers the XKOVA Console resources the sandbox entry needs: a sandbox 
 ## Workspace and API Key
 
 1. Create or select a Console tenant and sandbox workspace that you own for development. Check that the Console shows the right account and workspace before you continue. Keep personal and unrelated tenants out of testing.
-2. Complete the normal email, passkey and recovery setup and any approval steps your workspace requires. Keep credentials and recovery codes private.
-3. Create a sandbox API key for each provider application and store the `xkv_test_` value on the server. Grant only what the integration uses, including `member_auth` for registration and enrollment. Do not use wildcard grants. No API key or Console session belongs in the member browser.
+2. Under **Settings → Account Security**, register your sign-in passkey, save the recovery codes privately, and acknowledge them. When the Console asks you to approve a protected action, use the same passkey.
+3. Open **Team → Roles** and create a custom role with the exact permissions required for this integration. Use the operation-level authorizations in the [customer API reference](https://docs.xkova.com/reference.html) to check the required permission for each SDK call.
+4. Open **Settings → API Keys** and choose **New API Key**. Create a dedicated, named, expiring sandbox API key for each provider application and store the `xkv_test_` value on the server. Grant only what the integration uses, including `member_auth` for registration and enrollment. Do not use wildcard grants. No API key or Console session belongs in the member browser. Select the custom role and required resource scopes, then review the effective permissions in the key preview before creating it. Roles grant permissions and scopes narrow them. Keep keys on the server.
+5. Before binding the product key to the application, call `GET /v1/me/scopes` on your sandbox API origin with the key as the server's bearer credential. Use a product key without `workforce_auth` for this check.
+
+### Runtime Key Permissions
+
+| Credential                    | Required Grants                                                               | SDK Calls                                                                                   |
+| ----------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Member application key        | `member_auth` protocol scope                                                  | `enrollExternalMember` and proof, refresh, and sign-in exchange calls                       |
+| Member application key        | `payment.create`, `payment.read`, and `payment.cancel` in the `payment` scope | `payments.create`, `payments.retrieve`, `payments.recovery`, and `payments.cancelForMember` |
+| Member application key        | `ramp.onramp.create` in the `ramp` scope                                      | `ramps.createFunding`                                                                       |
+| Optional webhook observer key | `payment.read` in the `payment` scope                                         | `payments.retrieve` for each observed payment                                               |
+
+Member self-service wallet and transaction reads use a member session. The reference marks `ramps.getFunding` and `workspaces.retrieve` as tenant reads with a planned read permission. Review their authorization entries again when preparing a new release.
 
 ## Member Authentication Application
 

@@ -7,7 +7,11 @@ import {
 import type { Request, Response } from 'express';
 import pg from 'pg';
 import { ZodError } from 'zod';
-import { XKOVAApiError } from '@xkova/sdk';
+import {
+  XKOVAApiError,
+  hasErrorCode,
+  isWalletMonitoringNotReady,
+} from '@xkova/sdk';
 import {
   XKOVAMemberIntentError,
   isXKOVAMemberSessionTerminalError,
@@ -128,35 +132,11 @@ export function isClientAborted(request: Request) {
 
 /** Platform pass-through availability failure; its Retry-After is forwarded only when well formed. */
 export function isUpstreamUnavailable(error: unknown) {
-  return (
-    error instanceof XKOVAApiError &&
-    error.status === 503 &&
-    error.code === 'service_unavailable'
-  );
+  return hasErrorCode(error, 'service_unavailable') && error.status === 503;
 }
-/**
- * The platform refused a wallet action because that chain's wallet monitoring is still catching up
- * (HTTP 503 `wallet_monitoring_not_ready` with Retry-After). Readiness is a point-in-time read, so this can
- * follow a ready per-chain entry. It is reported, never retried here: the member waits and acts again, and a
- * saved operation keeps its original idempotency identity.
- */
-export function isWalletMonitoringNotReady(error: unknown) {
-  return (
-    error instanceof XKOVAApiError &&
-    error.status === 503 &&
-    error.code === 'wallet_monitoring_not_ready'
-  );
-}
+export { isWalletMonitoringNotReady } from '@xkova/sdk';
 export const WALLET_MONITORING_MESSAGE =
   'Your wallet on this network is still catching up with monitoring. Wait, refresh wallet status, then try again. Nothing was retried automatically.';
-export function validRetryAfter(value: string | undefined) {
-  return value &&
-    (/^\d{1,10}$/.test(value) ||
-      (Number.isFinite(Date.parse(value)) &&
-        new Date(value).toUTCString() === value))
-    ? value
-    : undefined;
-}
 
 /**
  * Maps errors to bounded public responses and writes one structured line per failed request.
@@ -165,7 +145,9 @@ export function validRetryAfter(value: string | undefined) {
  * session and its validation reuse and returns the cleared cookie. A locally detected session end
  * (`MemberSessionEndedError`) is the same 401 SESSION_ENDED. A platform service_unavailable is
  * 503 UPSTREAM_UNAVAILABLE. A per-chain `wallet_monitoring_not_ready` refusal is 503
- * WALLET_MONITORING_NOT_READY with its well-formed Retry-After; nothing retries it. Other non-HTTP errors keep the upstream 502 message.
+ * WALLET_MONITORING_NOT_READY with its well-formed Retry-After; nothing retries it.
+ * A payment conflict caused by missing pricing is 409 with a fixed setup message.
+ * Other non-HTTP errors keep the upstream 502 message.
  * A failure that arrives after the browser abandoned the request is logged as `request_abandoned`
  * (`failure: client_aborted`) and sends nothing; it is never reported as an upstream 502.
  */
@@ -187,6 +169,10 @@ export class SandboxErrors implements ExceptionFilter {
     const ended = !intent && isUpstreamSessionFailure(error);
     const unavailable = !intent && isUpstreamUnavailable(error);
     const monitoring = !intent && isWalletMonitoringNotReady(error);
+    const missingFeeSchedule =
+      hasErrorCode(error, 'conflict_state') &&
+      error.status === 409 &&
+      error.details?.reason === 'no_committed_fee_schedule';
     const requestId = response.getHeader('X-Request-Id');
     const routePath = (request.route as { path?: unknown } | undefined)?.path;
     const route =
@@ -226,7 +212,9 @@ export class SandboxErrors implements ExceptionFilter {
               ? 503
               : ended
                 ? 401
-                : 502;
+                : missingFeeSchedule
+                  ? 409
+                  : 502;
     try {
       this.write(
         `${JSON.stringify({
@@ -261,9 +249,10 @@ export class SandboxErrors implements ExceptionFilter {
     if (local) response.setHeader('Retry-After', '2');
     const retryAfter =
       (unavailable || monitoring) && error instanceof XKOVAApiError
-        ? validRetryAfter(error.retryAfter)
+        ? error.retryAfterSeconds
         : undefined;
-    if (retryAfter) response.setHeader('Retry-After', retryAfter);
+    if (retryAfter !== undefined)
+      response.setHeader('Retry-After', String(retryAfter));
     response.status(status).json({
       code: local
         ? 'LOCAL_STATE_BUSY'
@@ -287,7 +276,9 @@ export class SandboxErrors implements ExceptionFilter {
                   ? UPSTREAM_UNAVAILABLE_MESSAGE
                   : monitoring
                     ? WALLET_MONITORING_MESSAGE
-                    : UPSTREAM_FAILURE_MESSAGE,
+                    : missingFeeSchedule
+                      ? 'Commit a fee schedule in the sandbox Console before making a payment.'
+                      : UPSTREAM_FAILURE_MESSAGE,
       requestId,
     });
   }

@@ -850,8 +850,12 @@ export function SandboxProduct({
           workspace.balances.map((balance, index) => (
             <p key={index}>
               {balance.balance} {balance.symbol ?? 'Asset'}
-              {balance.decimals === null && ' (base units)'} · Chain{' '}
-              {balance.chainId}
+              {balance.tokenId != null &&
+                ` · ${balance.tokenStandard.toUpperCase()} #${balance.tokenId}`}
+              {balance.tokenId == null &&
+                balance.decimals === null &&
+                ' (base units)'}{' '}
+              · Chain {balance.chainId}
             </p>
           ))
         ) : (
@@ -864,6 +868,12 @@ export function SandboxProduct({
           <p>
             Funding {funding.state} · {funding.amount} USD.{' '}
             {funding.recoveryNote}
+            {funding.transactionHash && (
+              <>
+                {' '}
+                Funding Transaction <code>{funding.transactionHash}</code>
+              </>
+            )}
           </p>
         </section>
       )}
@@ -943,6 +953,12 @@ export function SandboxProduct({
                 {funding.fee ?? 'Pending'} ·{' '}
                 {funding.stablecoinAmount ?? 'Pending'} {funding.symbol}.{' '}
                 {funding.failureCode} {funding.recoveryNote}
+                {funding.transactionHash && (
+                  <>
+                    {' '}
+                    Funding Transaction <code>{funding.transactionHash}</code>
+                  </>
+                )}
               </p>
             )}
             {funding && ['settled', 'failed'].includes(funding.state) && (

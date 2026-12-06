@@ -587,6 +587,8 @@ describe('T06/T08/T09/T10/T11/T16/T17 real SDK member payment/funding compositio
       {
         walletId: actor.walletId,
         symbol: 'dUSDC',
+        tokenStandard: 'external_erc20',
+        tokenId: null,
         chainId: 43113,
         balance: '10.000001',
         decimals: 6,
@@ -603,6 +605,39 @@ describe('T06/T08/T09/T10/T11/T16/T17 real SDK member payment/funding compositio
       .set('Cookie', actor.memberCookie)
       .expect(200);
     expect(negative.body.balances[0].balance).toBe('-0.000001');
+  });
+
+  it('returns safe 409 guidance when quote, simulation or creation requires a fee schedule', async () => {
+    const upstream = oidcUpstream(databaseUrl),
+      actor = await member(upstream);
+    const error = {
+      code: 'HTTP_409',
+      message:
+        'Commit a fee schedule in the sandbox Console before making a payment.',
+    };
+    for (const operation of [
+      '/payments/quote',
+      '/payments/simulate',
+    ] as const) {
+      upstream.controls.missingFeeScheduleOn = operation;
+      const refused = await review(upstream, actor);
+      expect(refused.status).toBe(409);
+      expect(refused.body).toEqual({ ...error, requestId: expect.any(String) });
+    }
+    upstream.controls.missingFeeScheduleOn = undefined;
+    const saved = await review(upstream, actor);
+    expect(saved.status).toBe(201);
+
+    upstream.controls.missingFeeScheduleOn = '/payments';
+    const refused = await request(actor.server)
+      .post(`/api/live/reviews/${saved.body.reference}/prepare`)
+      .set('Origin', upstream.settings.origin)
+      .set('Cookie', actor.memberCookie)
+      .set('X-CSRF-Token', actor.csrf)
+      .send({ digest: saved.body.digest })
+      .expect(409);
+    expect(refused.body).toEqual({ ...error, requestId: expect.any(String) });
+    expect(upstream.payments.size).toBe(0);
   });
 
   it('freezes exact units, rejects changed input and authority, fences lost creation and recovers one payment/key across restart', async () => {
@@ -1083,6 +1118,16 @@ describe('T06/T08/T09/T10/T11/T16/T17 real SDK member payment/funding compositio
     expect(unknown.body.state).toBe('unknown');
     expect(upstream.fundings.size).toBe(1);
     upstream.controls.fundingResponseLost = false;
+    upstream.controls.walletChainRef = '84532';
+    await request(actor.server)
+      .post(`/api/live/funding/${reference}/recover`)
+      .set('Origin', upstream.settings.origin)
+      .set('Cookie', actor.memberCookie)
+      .set('X-CSRF-Token', actor.csrf)
+      .send({})
+      .expect(400);
+    expect(upstream.observed.fundingKeys).toHaveLength(1);
+    upstream.controls.walletChainRef = undefined;
     const recovered = await request(actor.server)
       .post(`/api/live/funding/${reference}/recover`)
       .set('Origin', upstream.settings.origin)

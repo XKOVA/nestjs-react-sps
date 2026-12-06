@@ -105,6 +105,8 @@ export function oidcUpstream(
     actionCompletionUnavailable: false,
     wrongActionSubject: false,
     feeChanged: false,
+    missingFeeScheduleOn: undefined as
+      '/payments/quote' | '/payments/simulate' | '/payments' | undefined,
     insufficientFunds: false,
     padCanonicalPaymentAmount: false,
     uncertifiedAsset: false,
@@ -566,6 +568,16 @@ export function oidcUpstream(
       Object.hasOwn(body, 'display_type')
     )
       return Response.json({ code: 'validation_error' }, { status: 400 });
+    if (options?.method === 'POST' && path === controls.missingFeeScheduleOn)
+      return Response.json(
+        {
+          code: 'conflict_state',
+          message: 'Synthetic pricing conflict',
+          details: { reason: 'no_committed_fee_schedule' },
+          correlation_id: randomUUID(),
+        },
+        { status: 409 },
+      );
     if (path === '/payments/quote')
       return Response.json({
         gross_amount: body.gross_amount,
@@ -682,6 +694,7 @@ export function oidcUpstream(
         quote_stablecoin_amount: body.fiat_amount,
         failure_reason_code: null,
         failure_reason_detail: null,
+        transaction_hash: `0x${'d'.repeat(64)}`,
       };
       fundings.set(key, funding);
       if (controls.fundingResponseLost)

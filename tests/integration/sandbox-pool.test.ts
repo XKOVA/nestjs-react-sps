@@ -335,6 +335,7 @@ describe('starter pool and session-lock regressions (PostgreSQL + synthetic upst
       .set('Cookie', member.cookie)
       .expect(200);
     expect(funding.body.state).toBe('settled');
+    expect(funding.body.transactionHash).toBe(`0x${'d'.repeat(64)}`);
 
     // Every product read path was exercised and none ran while any advisory lock was held.
     expect(Object.keys(held).sort()).toEqual([

@@ -4,7 +4,7 @@ This guide is for coding agents and human contributors. The starter is an indepe
 
 ## Commands
 
-Use Node 22.23.4 and npm 10.9.9 from this folder.
+Use Node 26.14.0 and npm 11.21.3 from this folder.
 
 | Command                                               | Purpose                                                                                     |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------- |

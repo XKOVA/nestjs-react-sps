@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.1.0-preview.1 (Unreleased)
+## 0.1.0-preview.1 (December 6, 2026)
+
+### Release Highlights
+
+- Pin the server SDK to `0.1.0-alpha.23` and retain `@xkova/browser@0.1.0-alpha.18`.
+- Show token standard and token ID in member balances. Check the selected chain’s wallet readiness before funding or paying.
+- Show a clear HTTP 409 when sandbox payment pricing needs a committed fee schedule.
+- Verify Auth0 sign-in, hosted signing and confirmed settlement in the public sandbox.
+
+### Earlier Preview Changes
 
 ### Sign-On and Documentation
 
@@ -11,10 +20,11 @@
 
 ### Configuration and Dependencies
 
+- Use Node.js 26.14.0 with its bundled npm 11.21.3 and Node.js 26 type definitions.
 - Add `XKOVA_ALLOWED_API_ORIGINS` for other XKOVA installations. The built-in allowlist contains only `https://sandbox-api.xkova.com`.
 - Pin server SDK alpha.19 and browser SDK alpha.18. Earlier pins were server alpha.7 and alpha.8.
 - Override `ws` to `8.23.0` (GHSA-37g9-w4hg-h9qr, used through `viem`); `npm audit` reports 0 vulnerabilities.
-- Update dependencies to the latest release in their current major version, including NestJS 12.6.3, Vite 8.4.1, Playwright 1.65.2, openid-client 6.9.1 and jose 6.2.19. TypeScript stays on 5.9.3 and Node.js types on 22.x.
+- Update dependencies to the latest release in their current major version, including NestJS 12.6.3, Vite 8.4.1, Playwright 1.65.2, openid-client 6.9.1 and jose 6.2.19. TypeScript stays on 5.9.3.
 - Update the CI actions to `actions/checkout` 7.0.1 and `actions/setup-node` 7.1.0, pinned by commit.
 - Remove license records for packages that are no longer installed.
 
