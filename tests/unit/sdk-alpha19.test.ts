@@ -167,6 +167,11 @@ describe('C1 wallet_monitoring_not_ready refusal', () => {
       message: 'private upstream detail',
       status: 503,
       correlationId: 'corr-503',
+      details: {
+        subject: 'fixture-wallet',
+        monitoring_status: 'catching_up',
+        retry_after_seconds: 5,
+      },
       ...(retryAfter !== undefined ? { retryAfter } : {}),
     });
   it('maps to 503 WALLET_MONITORING_NOT_READY with a validated Retry-After and no upstream text', async () => {
@@ -180,10 +185,10 @@ describe('C1 wallet_monitoring_not_ready refusal', () => {
       message: WALLET_MONITORING_MESSAGE,
     });
     expect(JSON.stringify(result.body)).not.toMatch(/private upstream/);
-    // A malformed Retry-After is dropped rather than forwarded.
+    // The SDK uses the published detail when the header is invalid.
     const malformed = runFilter(refusal('soon'));
     await malformed.done;
-    expect(malformed.headers['Retry-After']).toBeUndefined();
+    expect(malformed.headers['Retry-After']).toBe('5');
   });
   it('is not a session end and is not the generic service_unavailable case', () => {
     expect(isUpstreamSessionFailure(refusal())).toBe(false);

@@ -84,6 +84,10 @@ export const sandboxFundingSchema = z
     symbol: z.string(),
     fee: z.string().nullable(),
     stablecoinAmount: z.string().nullable(),
+    transactionHash: z
+      .string()
+      .regex(/^0x[0-9a-f]{64}$/i)
+      .nullable(),
     failureCode: z.string().nullable(),
     canRecover: z.boolean(),
     recoveryNote: z.string(),
@@ -140,6 +144,13 @@ export const sandboxWorkspaceSchema = z
         .object({
           walletId: z.string().nullable(),
           symbol: z.string().nullable(),
+          tokenStandard: z.enum([
+            'external_erc20',
+            'erc20',
+            'erc721',
+            'erc1155',
+          ]),
+          tokenId: z.string().nullable(),
           chainId: z.number(),
           balance: z.string(),
           decimals: z.number().nullable(),

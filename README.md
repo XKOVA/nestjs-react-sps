@@ -70,7 +70,7 @@ The server reads these settings back at startup and refuses to start if any diff
 
 The preview shows the same journey with synthetic data. It needs no accounts or keys and makes no outside calls.
 
-Prerequisites: Node 22.23.4, npm 10.9.9 and OpenSSL with `-addext` support. Port 3443 must be free.
+Prerequisites: Node 26.14.0, npm 11.21.3 and OpenSSL with `-addext` support. Port 3443 must be free.
 
 ```sh
 npm ci --ignore-scripts
@@ -98,7 +98,7 @@ All balances, addresses, fees, users, authorization and settlement in the previe
 | ----------------- | ------------------------------------------- |
 | XKOVA server SDK  | `@xkova/sdk` 0.1.0-alpha.19 (exact pin)     |
 | XKOVA browser SDK | `@xkova/browser` 0.1.0-alpha.18 (exact pin) |
-| Node / npm        | 22.23.4 / 10.9.9                            |
+| Node / npm        | 26.14.0 / 11.21.3                           |
 | PostgreSQL        | 17.11                                       |
 
 Full versions and what each capability was tested against are in [compatibility](docs/compatibility.md).

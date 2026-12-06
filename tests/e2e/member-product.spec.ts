@@ -174,6 +174,8 @@ async function productFixture(page: Page) {
           {
             walletId,
             symbol: 'dUSDC',
+            tokenStandard: 'external_erc20',
+            tokenId: null,
             chainId: 43113,
             balance: '10.00',
             decimals: 6,
@@ -324,6 +326,7 @@ async function productFixture(page: Page) {
         symbol: 'dUSDC',
         fee: null,
         stablecoinAmount: null,
+        transactionHash: null,
         failureCode: null,
         canRecover: false,
         recoveryNote: 'Synthetic old-session unknown funding remains fenced.',

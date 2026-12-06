@@ -13,12 +13,12 @@ Starter version: 0.1.0-preview.1
 
 | Component             | Version                                                                 |
 | --------------------- | ----------------------------------------------------------------------- |
-| Node / npm            | 22.23.4 / 10.9.9                                                        |
+| Node / npm            | 26.14.0 / 11.21.3                                                       |
 | TypeScript            | 5.9.3, strict                                                           |
 | NestJS / Swagger      | 12.6.3 / 12.1.3                                                         |
 | React / React DOM     | 19.3.1                                                                  |
 | Vite / React plugin   | 8.4.1 / 6.3.1                                                           |
-| XKOVA server SDK      | `@xkova/sdk` 0.1.0-alpha.19, public npm, Apache-2.0, server only        |
+| XKOVA server SDK      | `@xkova/sdk` 0.1.0-alpha.23, public npm, Apache-2.0, server only        |
 | XKOVA browser SDK     | `@xkova/browser` 0.1.0-alpha.18, used for `createMemberActionReference` |
 | openid-client         | 6.9.1                                                                   |
 | Zod / pg              | 4.6.7 / 8.23.1                                                          |
@@ -27,6 +27,8 @@ Starter version: 0.1.0-preview.1
 | axe Playwright        | 4.14.1                                                                  |
 | PostgreSQL            | 17.11, image pinned by digest in Compose and the test runner            |
 | Platforms             | macOS arm64 locally; Linux in CI                                        |
+
+TypeScript stays on 5.9.3 because [NestJS Swagger 12.1.3](https://github.com/nestjs/swagger/blob/12.1.3/package.json) declares a TypeScript peer range of `^5.5.0 || ^6.0.0`.
 
 ## Public Contract
 

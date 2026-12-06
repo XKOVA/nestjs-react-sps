@@ -334,6 +334,8 @@ export class SandboxProduct {
       balances: (balances?.balances ?? []).map((item) => ({
         walletId: item.wallet_id,
         symbol: item.token_symbol,
+        tokenStandard: item.token_standard,
+        tokenId: item.token_id,
         chainId: item.chain_id,
         balance:
           item.decimals === null
@@ -585,6 +587,23 @@ export class SandboxProduct {
   async prepare(request: Request, reference: string, digest: string) {
     const resolved = await this.auth.require(request, true),
       manager = await this.manager(resolved);
+    const initial = await this.state(resolved);
+    const reviewed = initial.review;
+    if (
+      initial.activeReview === reference &&
+      !initial.paymentId &&
+      reviewed?.digest === digest &&
+      reviewed.sessionHash === hash(resolved.reference) &&
+      reviewed.expiresAt > Date.now()
+    ) {
+      const { from_wallet_id: walletId, chain_ref: chainRef } =
+        reviewed.request;
+      if (!walletId || !chainRef)
+        throw new ConflictException(
+          'Restore the exact wallet and chain for this review',
+        );
+      await this.wallet(resolved, walletId, chainRef);
+    }
     const state = await this.index.runExclusive(
       this.owner(resolved),
       async () => {
@@ -769,6 +788,8 @@ export class SandboxProduct {
       symbol,
       fee: value?.quote_partner_fee_fiat ?? null,
       stablecoinAmount: value?.quote_stablecoin_amount ?? null,
+      transactionHash:
+        value?.state === 'settled' ? (value.transaction_hash ?? null) : null,
       failureCode: value?.failure_reason_code ?? null,
       canRecover,
       recoveryNote:
@@ -801,8 +822,29 @@ export class SandboxProduct {
       throw new ConflictException(
         'Funding input changed for the retained operation',
       );
-    if (operation && operation.reference === body.reference)
+    if (operation && operation.reference === body.reference) {
+      if (
+        !operation.result &&
+        operation.creationSessionHash === hash(resolved.reference) &&
+        operation.createdAt + 3600000 > Date.now()
+      ) {
+        if (operation.body.chain.kind !== 'evm')
+          throw new ConflictException(
+            'Restore the exact chain for this funding request',
+          );
+        const wallet = await this.wallet(
+          resolved,
+          operation.input.walletId,
+          String(operation.body.chain.chain_id),
+        );
+        if (
+          wallet.address.toLowerCase() !==
+          operation.body.destination_address.toLowerCase()
+        )
+          throw new ConflictException('The retained funding wallet changed');
+      }
       return { operation, created: false };
+    }
     const asset = (await this.catalog(resolved)).assets.find(
       (asset) => asset.id === body.assetId && asset.funding,
     );
