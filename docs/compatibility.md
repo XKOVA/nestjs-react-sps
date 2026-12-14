@@ -1,6 +1,6 @@
 # Compatibility
 
-Starter version: 0.1.0-preview.1
+Starter version: 0.1.0-preview.2
 
 ## Contents
 
@@ -18,7 +18,7 @@ Starter version: 0.1.0-preview.1
 | NestJS / Swagger      | 12.6.3 / 12.1.3                                                         |
 | React / React DOM     | 19.3.1                                                                  |
 | Vite / React plugin   | 8.4.1 / 6.3.1                                                           |
-| XKOVA server SDK      | `@xkova/sdk` 0.1.0-alpha.23, public npm, Apache-2.0, server only        |
+| XKOVA server SDK      | `@xkova/sdk` 0.1.0-alpha.24, public npm, Apache-2.0, server only        |
 | XKOVA browser SDK     | `@xkova/browser` 0.1.0-alpha.18, used for `createMemberActionReference` |
 | openid-client         | 6.9.1                                                                   |
 | Zod / pg              | 4.6.7 / 8.23.1                                                          |
