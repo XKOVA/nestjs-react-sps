@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-preview.2 (December 13, 2026)
+
+### Release Highlights
+
+- Pin the server SDK to `0.1.0-alpha.24` and retain `@xkova/browser@0.1.0-alpha.18`. Alpha.24 adds an optional verified sign-in email to member enrollment. The starter does not send it, so enrollment is unchanged.
+
 ## 0.1.0-preview.1 (December 6, 2026)
 
 ### Release Highlights
